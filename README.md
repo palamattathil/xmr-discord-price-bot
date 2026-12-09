@@ -1,31 +1,37 @@
 # XMR Discord Price Bot
 
-Shows Monero's live USD price (from CoinGecko) as the bot's status in the member list:
+A minimal Discord bot that shows the live Monero (XMR) price as its status in your server's member list. No commands and no permissions: it just sits in the sidebar and updates.
 
-```
-XMR  [APP]
-$342.18
-```
+Price data comes from the [CoinGecko API](https://www.coingecko.com/en/api).
 
-No commands. It just sits in the sidebar and updates.
+## Features
+
+- Live XMR/USD price as the bot's custom status (e.g. `$342.18`)
+- Uses no privileged intents and needs no server permissions
+- Keeps the last good price if CoinGecko is unreachable, and restores the status after reconnects
+- Small single-file Python app, easy to fork for any other coin
 
 ## Setup
 
-1. **Create the bot**: go to https://discord.com/developers/applications, then New Application, then **Bot**.
-   - Set the bot's **username to `XMR`** (that's the name shown in the list).
-   - Upload the Monero logo as the bot's avatar.
-   - Click **Reset Token** and copy it.
-   - No privileged intents needed.
-2. **Invite it**: open OAuth2, then URL Generator, tick scope `bot` (no permissions needed), and open the URL.
-3. **Orange name**: in your server, open Server Settings, then Roles, and set the color of the bot's role (auto-named `XMR`) to Monero orange `#F26822`. Turn on *Display role members separately* if you want it pinned in its own section like the BTC one.
-4. **Host it on Railway (24/7)**:
-   - Put these files in a GitHub repo (`main.py`, `requirements.txt`, `railway.json`, `README.md`).
-   - On railway.com: New Project, then Deploy from GitHub repo, then pick the repo.
-   - In the service's **Variables** tab add `DISCORD_TOKEN` (required) and `COINGECKO_API_KEY` (recommended, because Railway IPs are shared).
-   - It redeploys and the bot comes online. Logs show `Logged in as XMR`.
-   - `railway.json` sets the start command and auto-restarts the bot if it crashes. No port or domain is needed.
+### 1. Create the Discord bot
 
-To run it locally instead:
+1. Create an application at the [Discord Developer Portal](https://discord.com/developers/applications).
+2. On the **Bot** tab, set the username and avatar, then click **Reset Token** and copy the token.
+3. Under **OAuth2 → URL Generator**, select the `bot` scope and open the generated URL to add the bot to your server.
+
+### 2. Configure
+
+| Variable | Required | Description |
+|---|---|---|
+| `DISCORD_TOKEN` | Yes | Your bot token |
+| `COINGECKO_API_KEY` | No | Free CoinGecko Demo API key. Recommended on shared hosting. |
+| `UPDATE_SECONDS` | No | Update interval. Default: `300` with an API key, `60` without. |
+
+CoinGecko's free Demo plan allows 10,000 calls per month, so the default 5-minute interval with a key stays within it.
+
+### 3. Run
+
+**Locally**
 
 ```bash
 pip install -r requirements.txt
@@ -33,11 +39,18 @@ export DISCORD_TOKEN="your-bot-token"
 python main.py
 ```
 
-## Update interval
+**On Railway**
 
-| Setup | Default | Why |
-|---|---|---|
-| No API key | 60s | Keyless API is rate-limited per IP, no monthly cap |
-| CoinGecko Demo key | 300s | Demo keys cap at 10k calls/month |
+1. Fork this repo.
+2. In Railway, create a new project from your fork.
+3. Add `DISCORD_TOKEN` (and optionally `COINGECKO_API_KEY`) under the service's **Variables**.
 
-Override with `UPDATE_SECONDS`. If you host on a shared IP (Replit, some free hosts), get the free Demo key, because keyless limits are shared with everyone else on that IP.
+`railway.json` sets the start command and restarts the bot automatically if it stops.
+
+## Tip
+
+To give the bot a colored name in the member list, set a color on its role under **Server Settings → Roles**. Monero orange is `#F26822`.
+
+## License
+
+[MIT](LICENSE)
